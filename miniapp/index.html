@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#090b16" />
+  <title>Password Generator</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root{color-scheme:dark;--bg:#090b16;--panel:#121629;--panel2:#191f35;--text:#f5f6ff;--muted:#929bb5;--line:#29314c;--accent:#9b7cff;--accent2:#42e8ed;--glow:rgba(155,124,255,.32)}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--accent) 17%,transparent),transparent 42%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;min-height:100vh}
+    .app{width:min(100%,520px);margin:auto;padding:22px 18px calc(30px + env(safe-area-inset-bottom))}
+    header{text-align:center;padding:12px 0 18px}.mark{width:48px;height:48px;margin:0 auto 12px;border:1px solid color-mix(in srgb,var(--accent) 60%,var(--line));border-radius:16px;display:grid;place-items:center;color:var(--accent2);font-size:25px;background:var(--panel);box-shadow:0 0 32px var(--glow)}
+    .eyebrow{font-size:10px;letter-spacing:2.5px;font-weight:800;color:var(--accent2)}h1{font-size:30px;letter-spacing:-1px;margin:8px 0 5px}header p{font-size:13px;color:var(--muted);margin:0}
+    .panel{background:linear-gradient(145deg,color-mix(in srgb,var(--panel) 95%,var(--accent)),var(--panel));border:1px solid var(--line);border-radius:22px;padding:17px;margin:14px 0;box-shadow:0 14px 40px #0003}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:10px}.label{font-size:11px;letter-spacing:1.5px;font-weight:800;color:var(--muted)}
+    .mode,.themes{display:flex;gap:7px;flex-wrap:wrap}.pill,.theme{border:1px solid var(--line);background:var(--panel2);color:var(--muted);padding:10px 13px;border-radius:999px;font-weight:700;font-size:12px;cursor:pointer}.pill.active,.theme.active{color:var(--text);border-color:var(--accent);box-shadow:0 0 0 2px var(--glow);background:color-mix(in srgb,var(--accent) 18%,var(--panel2))}
+    .wheel-wrap{display:grid;place-items:center;padding:18px 0 12px}.wheel{width:min(76vw,300px);aspect-ratio:1;border-radius:50%;padding:11px;background:conic-gradient(from 0deg,var(--accent),var(--accent2),var(--accent),color-mix(in srgb,var(--accent2) 55%,#fff),var(--accent));box-shadow:0 0 25px var(--glow),inset 0 0 0 2px #ffffff25;position:relative;transition:filter .3s}
+    .wheel:before{content:"";position:absolute;inset:8px;border-radius:50%;border:1px dashed #ffffff65;pointer-events:none}
+    .wheel.spinning{animation:spin 1.9s cubic-bezier(.12,.72,.12,1) both;filter:brightness(1.25)}
+    @keyframes spin{0%{transform:rotate(0)}65%{transform:rotate(1250deg)}100%{transform:rotate(1440deg)}}
+    .wheel-core{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--accent) 22%,var(--panel2)),var(--bg) 72%);border:1px solid #ffffff22;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px;text-align:center;position:relative;z-index:1}
+    .result-caption{font-size:9px;letter-spacing:2px;color:var(--accent2);font-weight:900;margin-bottom:12px}.result{font-size:clamp(13px,3.5vw,18px);line-height:1.5;font-weight:800;overflow-wrap:anywhere;max-height:112px;overflow:auto}.result.empty{color:#7d86a1;font-weight:600;font-size:13px}.strength{font-size:10px;color:var(--muted);margin-top:12px}
+    .pointer{width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-top:17px solid var(--accent2);filter:drop-shadow(0 2px 5px #0008);margin-bottom:-5px;z-index:2}
+    .primary{width:100%;border:0;border-radius:15px;padding:16px;background:linear-gradient(100deg,var(--accent),color-mix(in srgb,var(--accent2) 70%,var(--accent)));color:#090b16;font-weight:900;font-size:14px;letter-spacing:.3px;box-shadow:0 8px 25px var(--glow);cursor:pointer}.primary:disabled{opacity:.65}
+    .small-row{display:flex;align-items:center;justify-content:space-between;margin:12px 0 4px}.number{font-weight:900;color:var(--accent2);font-size:18px}.stepper{display:flex;align-items:center;gap:10px}.stepper button,.copy{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:11px;min-width:40px;height:40px;font-size:20px;cursor:pointer}.copy{font-size:12px;font-weight:800;padding:0 18px;height:42px}.hint{font-size:11px;color:var(--muted);line-height:1.5;margin:7px 0 0}
+    .theme{padding:9px 11px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--dot)}
+    .footer{text-align:center;color:#68718b;font-size:9px;letter-spacing:1.3px;padding:14px 0}
+    @media(prefers-reduced-motion:reduce){.wheel.spinning{animation-duration:.01ms}}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header><div class="mark">✳</div><div class="eyebrow">SPIN • GENERATE • SECURE</div><h1>Password Generator</h1><p>A little fun. A lot more security.</p></header>
+    <section class="panel">
+      <div class="row"><span class="label">GENERATOR MODE</span></div>
+      <div class="mode" style="margin-top:11px"><button class="pill active" data-mode="password">Password</button><button class="pill" data-mode="passphrase">Passphrase</button></div>
+      <div class="wheel-wrap"><div class="pointer"></div><div class="wheel" id="wheel"><div class="wheel-core"><div class="result-caption">YOUR NEW SECRET</div><div class="result empty" id="result">Tap spin to create one</div><div class="strength" id="strength">Ready when you are</div></div></div></div>
+      <button class="primary" id="spin">✦ &nbsp; SPIN TO GENERATE</button>
+      <div class="row" style="margin-top:12px"><span class="hint" id="modeHint">Random characters, generated on this device.</span><button class="copy" id="copy">Copy</button></div>
+    </section>
+    <section class="panel">
+      <div class="row"><span class="label" id="lengthLabel">PASSWORD LENGTH</span><span class="number" id="lengthValue">18</span></div>
+      <div class="small-row"><span class="hint" id="lengthHint">Choose between 8 and 48 characters</span><div class="stepper"><button id="minus" aria-label="Decrease">−</button><button id="plus" aria-label="Increase">+</button></div></div>
+      <div class="row" style="margin-top:15px"><span class="label">WHEEL THEME</span></div>
+      <div class="themes" style="margin-top:11px">
+        <button class="theme active" data-theme="neon"><span class="dot" style="--dot:#9b7cff"></span>Neon Cyber</button>
+        <button class="theme" data-theme="emerald"><span class="dot" style="--dot:#31d49b"></span>Emerald</button>
+        <button class="theme" data-theme="crimson"><span class="dot" style="--dot:#ff5579"></span>Crimson</button>
+        <button class="theme" data-theme="arctic"><span class="dot" style="--dot:#65caff"></span>Arctic</button>
+        <button class="theme" data-theme="golden"><span class="dot" style="--dot:#e9bd59"></span>Golden</button>
+      </div>
+      <p class="hint">Your theme choice is saved on this device.</p>
+    </section>
+    <div class="footer">GENERATED LOCALLY · YOUR SECRET STAYS YOURS</div>
+  </main>
+<script>
+(() => {
+ const themes={
+  neon:{accent:'#9b7cff',accent2:'#42e8ed',glow:'rgba(155,124,255,.32)'},
+  emerald:{accent:'#16a879',accent2:'#8bf0b9',glow:'rgba(22,168,121,.30)'},
+  crimson:{accent:'#e83f65',accent2:'#ff9b70',glow:'rgba(232,63,101,.30)'},
+  arctic:{accent:'#438eea',accent2:'#8ceaff',glow:'rgba(67,142,234,.32)'},
+  golden:{accent:'#c18b32',accent2:'#ffe29a',glow:'rgba(193,139,50,.30)'}
+ };
+ const words=['amber','anchor','apple','atlas','bamboo','beacon','breeze','cactus','canyon','castle','cedar','cinder','cloud','comet','coral','crystal','delta','dragon','ember','falcon','fern','forest','galaxy','garden','glacier','harbor','hazel','honey','island','jasmine','jungle','lantern','lemon','lotus','marble','meadow','meteor','mint','monsoon','mountain','nectar','ocean','olive','orbit','orchid','otter','panda','pebble','pepper','phoenix','planet','pluto','pocket','quartz','rabbit','rainbow','raven','river','rocket','saffron','shadow','silver','sparrow','spice','summit','sunset','thunder','timber','tulip','velvet','violet','willow','winter','zephyr'];
+ const $=id=>document.getElementById(id);
+ let mode='password',length=18,current='',busy=false;
+ function rand(max){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%max}
+ function setTheme(name){const t=themes[name]||themes.neon;const root=document.documentElement;root.style.setProperty('--accent',t.accent);root.style.setProperty('--accent2',t.accent2);root.style.setProperty('--glow',t.glow);document.querySelectorAll('[data-theme]').forEach(b=>b.classList.toggle('active',b.dataset.theme===name));localStorage.setItem('pg-theme',name)}
+ function updateLength(){ $('lengthValue').textContent=length;$('lengthLabel').textContent=mode==='password'?'PASSWORD LENGTH':'NUMBER OF WORDS';$('lengthHint').textContent=mode==='password'?'Choose between 8 and 48 characters':'Choose between 3 and 8 words';}
+ function generate(){if(mode==='passphrase'){const count=Math.max(3,Math.min(8,Math.round(length/6)));return Array.from({length:count},()=>words[rand(words.length)]).join('-')}const chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*+-_?';let out='';for(let i=0;i<length;i++)out+=chars[rand(chars.length)];return out}
+ async function spin(){if(busy)return;busy=true;$('spin').disabled=true;$('spin').textContent='✦  SPINNING…';$('wheel').classList.remove('spinning');void $('wheel').offsetWidth;$('wheel').classList.add('spinning');current=generate();$('result').classList.remove('empty');$('result').textContent='••••••••••••';$('strength').textContent='Shuffling securely…';setTimeout(()=>{$('result').textContent=current;$('strength').textContent=mode==='passphrase'?'Memorable word combination':'Generated with secure device randomness';$('wheel').classList.remove('spinning');$('spin').disabled=false;$('spin').textContent='✦  SPIN AGAIN';busy=false},1900)}
+ document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('active',x===b));length=mode==='password'?18:4;updateLength();$('modeHint').textContent=mode==='password'?'Random characters, generated on this device.':'Memorable words joined with hyphens.';$('result').textContent='Tap spin to create one';$('result').classList.add('empty');$('strength').textContent='Ready when you are';current=''}));
+ document.querySelectorAll('[data-theme]').forEach(b=>b.addEventListener('click',()=>setTheme(b.dataset.theme)));
+ $('minus').addEventListener('click',()=>{length=Math.max(mode==='password'?8:3,length-1);updateLength()});$('plus').addEventListener('click',()=>{length=Math.min(mode==='password'?48:8,length+1);updateLength()});
+ $('spin').addEventListener('click',spin);$('copy').addEventListener('click',async()=>{if(!current)return;try{await navigator.clipboard.writeText(current);$('copy').textContent='Copied ✓';setTimeout(()=>$('copy').textContent='Copy',1300)}catch{$('copy').textContent='Copy unavailable'}});
+ setTheme(localStorage.getItem('pg-theme')||'neon');updateLength();
+ const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand()}
+})();
+</script>
+</body>
+</html>
