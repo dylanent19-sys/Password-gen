@@ -103,7 +103,7 @@ export default function App() {
       Alert.alert('Nothing to copy', 'Generate a password first.');
       return;
     }
-    await Clipboard.setStringAsync(password);
+    await Clipboard.setStringAsync(password, { android: { isSensitive: true } });
     setCopied(true);
   };
 
