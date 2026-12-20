@@ -24,17 +24,17 @@ const AMBIGUOUS = 'O0Il1';
 
 type CharacterOption = keyof typeof SETS;
 
-function secureIndex(max: number): number {
+async function secureIndex(max: number): Promise<number> {
   if (max <= 0 || max > 256) throw new Error('Invalid random range');
   const limit = Math.floor(256 / max) * max;
   let value = 0;
   do {
-    value = Crypto.getRandomBytes(1)[0];
+    value = (await Crypto.getRandomBytesAsync(1))[0];
   } while (value >= limit);
   return value % max;
 }
 
-function makePassword(length: number, selected: CharacterOption[], excludeAmbiguous: boolean) {
+async function makePassword(length: number, selected: CharacterOption[], excludeAmbiguous: boolean): Promise<string> {
   let pools = selected.map((key) => {
     const pool = SETS[key];
     return excludeAmbiguous ? [...pool].filter((char) => !AMBIGUOUS.includes(char)).join('') : pool;
@@ -44,12 +44,12 @@ function makePassword(length: number, selected: CharacterOption[], excludeAmbigu
   if (length < pools.length) throw new Error('Password length must be at least the number of selected character types.');
 
   const all = pools.join('');
-  const chars = pools.map((pool) => pool[secureIndex(pool.length)]);
-  while (chars.length < length) chars.push(all[secureIndex(all.length)]);
+  const chars: string[] = [];\n  for (const pool of pools) chars.push(pool[await secureIndex(pool.length)]);
+  while (chars.length < length) chars.push(all[await secureIndex(all.length)]);
 
   // Secure Fisher–Yates shuffle prevents character categories appearing in a fixed order.
   for (let i = chars.length - 1; i > 0; i--) {
-    const j = secureIndex(i + 1);
+    const j = await secureIndex(i + 1);
     [chars[i], chars[j]] = [chars[j], chars[i]];
   }
   return chars.join('');
@@ -81,7 +81,7 @@ export default function App() {
   ];
   const strength = useMemo(() => strengthFor(length, selected.length), [length, selected.length]);
 
-  const generate = () => {
+  const generate = async () => {
     if (!selected.length) {
       Alert.alert('Choose characters', 'Turn on at least one character type.');
       return;
@@ -91,7 +91,7 @@ export default function App() {
       return;
     }
     try {
-      setPassword(makePassword(length, selected, excludeAmbiguous));
+      setPassword(await makePassword(length, selected, excludeAmbiguous));
       setCopied(false);
     } catch {
       Alert.alert('Could not generate', 'Please try again.');
