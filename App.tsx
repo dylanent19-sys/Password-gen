@@ -7,7 +7,6 @@ import {
   StyleSheet,
   Switch,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -44,7 +43,8 @@ async function makePassword(length: number, selected: CharacterOption[], exclude
   if (length < pools.length) throw new Error('Password length must be at least the number of selected character types.');
 
   const all = pools.join('');
-  const chars: string[] = [];\n  for (const pool of pools) chars.push(pool[await secureIndex(pool.length)]);
+  const chars: string[] = [];
+  for (const pool of pools) chars.push(pool[await secureIndex(pool.length)]);
   while (chars.length < length) chars.push(all[await secureIndex(all.length)]);
 
   // Secure Fisher–Yates shuffle prevents character categories appearing in a fixed order.
