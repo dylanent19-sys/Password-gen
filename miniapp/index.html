@@ -25,6 +25,7 @@
     .primary{width:100%;border:0;border-radius:15px;padding:16px;background:linear-gradient(100deg,var(--accent),color-mix(in srgb,var(--accent2) 70%,var(--accent)));color:#090b16;font-weight:900;font-size:14px;letter-spacing:.3px;box-shadow:0 8px 25px var(--glow);cursor:pointer}.primary:disabled{opacity:.65}
     .small-row{display:flex;align-items:center;justify-content:space-between;margin:12px 0 4px}.number{font-weight:900;color:var(--accent2);font-size:18px}.stepper{display:flex;align-items:center;gap:10px}.stepper button,.copy{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:11px;min-width:40px;height:40px;font-size:20px;cursor:pointer}.copy{font-size:12px;font-weight:800;padding:0 18px;height:42px}.hint{font-size:11px;color:var(--muted);line-height:1.5;margin:7px 0 0}
     .theme{padding:9px 11px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--dot)}
+    .field{width:100%;background:#0c1120;border:1px solid var(--line);border-radius:12px;padding:13px;color:var(--text);font:inherit;font-size:13px;outline:none;margin-top:9px}.field:focus{border-color:var(--accent)}.vault-actions{display:flex;gap:8px;margin-top:9px}.vault-actions .primary{flex:1}.secondary{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:13px 15px;border-radius:12px;font-weight:800;font-size:12px}.vault-item{background:#0c1120;border:1px solid var(--line);border-radius:13px;padding:12px;margin-top:9px}.vault-secret{font-size:12px;color:#c8d1e8;overflow-wrap:anywhere;margin-top:8px}.vault-meta{font-size:10px;color:var(--muted);margin-top:5px}.vault-item button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:9px;padding:8px 10px;font-size:11px;font-weight:700}.notice{font-size:11px;color:var(--muted);line-height:1.55;margin-top:10px}.danger{color:#ff8a9f}.hidden{display:none!important}
     .footer{text-align:center;color:#68718b;font-size:9px;letter-spacing:1.3px;padding:14px 0}
     @media(prefers-reduced-motion:reduce){.wheel.spinning{animation-duration:.01ms}}
   </style>
@@ -52,7 +53,27 @@
       </div>
       <p class="hint">Your theme choice is saved on this device.</p>
     </section>
-    <div class="footer">GENERATED LOCALLY · YOUR SECRET STAYS YOURS</div>
+    <section class="panel" id="vaultPanel">
+      <div class="row"><span class="label">PRIVATE PASSWORD VAULT</span><span class="label" id="vaultStatus">LOCKED</span></div>
+      <p class="hint">Save passwords with labels like GitHub, Gmail or Binance. Your vault is encrypted on this device.</p>
+      <div id="vaultSetup">
+        <input class="field" id="masterInput" type="password" autocomplete="new-password" placeholder="Create a strong master password" />
+        <input class="field" id="masterConfirm" type="password" autocomplete="new-password" placeholder="Confirm master password" />
+        <button class="primary" id="createVault" style="margin-top:10px">Create encrypted vault</button>
+      </div>
+      <div id="vaultUnlock" class="hidden">
+        <input class="field" id="unlockInput" type="password" autocomplete="current-password" placeholder="Enter your master password" />
+        <button class="primary" id="unlockVault" style="margin-top:10px">Unlock vault</button>
+      </div>
+      <div id="vaultOpen" class="hidden">
+        <input class="field" id="entryLabel" maxlength="48" placeholder="Label (e.g. GitHub)" />
+        <input class="field" id="entryUser" maxlength="100" placeholder="Username or email (optional)" />
+        <div class="vault-actions"><button class="primary" id="saveEntry">Save current result</button><button class="secondary" id="lockVault">Lock</button></div>
+        <div id="vaultList"></div>
+      </div>
+      <div class="notice" id="vaultMessage">Use a unique master password. If you forget it, locally encrypted entries cannot be recovered.</div>
+    </section>
+    <div class="footer">GENERATED LOCALLY · VAULT ENCRYPTED ON THIS DEVICE</div>
   </main>
 <script>
 (() => {
@@ -68,6 +89,21 @@
  let mode='password',length=18,current='',busy=false;
  function rand(max){const range=0x100000000;const limit=Math.floor(range/max)*max;const a=new Uint32Array(1);let n;do{crypto.getRandomValues(a);n=a[0]}while(n>=limit);return n%max}
  function setTheme(name){const t=themes[name]||themes.neon;const root=document.documentElement;root.style.setProperty('--accent',t.accent);root.style.setProperty('--accent2',t.accent2);root.style.setProperty('--glow',t.glow);document.querySelectorAll('[data-theme]').forEach(b=>b.classList.toggle('active',b.dataset.theme===name));localStorage.setItem('pg-theme',name)}
+ const VAULT_KEY='pg-encrypted-vault-v1';let vaultKey=null,vaultEntries=[];
+ const enc=new TextEncoder(),dec=new TextDecoder();
+ function bytesToB64(bytes){let s='';bytes.forEach(b=>s+=String.fromCharCode(b));return btoa(s)}
+ function b64ToBytes(value){return Uint8Array.from(atob(value),ch=>ch.charCodeAt(0))}
+ async function deriveVaultKey(password,salt){const material=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+ async function encryptVault(entries,key){const iv=crypto.getRandomValues(new Uint8Array(12));const plain=enc.encode(JSON.stringify(entries));const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,plain);return {version:1,iv:bytesToB64(iv),data:bytesToB64(new Uint8Array(encrypted))}}
+ async function decryptVault(blob,key){const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64ToBytes(blob.iv)},key,b64ToBytes(blob.data));const value=JSON.parse(dec.decode(plain));if(!Array.isArray(value))throw new Error('Invalid vault data');return value}
+ function showVaultState(state){$('vaultSetup').classList.toggle('hidden',state!=='setup');$('vaultUnlock').classList.toggle('hidden',state!=='locked');$('vaultOpen').classList.toggle('hidden',state!=='open');$('vaultStatus').textContent=state==='open'?'UNLOCKED':state==='setup'?'NOT CREATED':'LOCKED'}
+ function vaultNotice(message,isError=false){$('vaultMessage').textContent=message;$('vaultMessage').classList.toggle('danger',isError)}
+ function renderVault(){const list=$('vaultList');list.innerHTML='';if(!vaultEntries.length){list.innerHTML='<p class="hint">No saved passwords yet.</p>';return}vaultEntries.forEach((entry,index)=>{const card=document.createElement('div');card.className='vault-item';const top=document.createElement('div');top.className='row';const title=document.createElement('strong');title.textContent=entry.label;const actions=document.createElement('div');const copyBtn=document.createElement('button');copyBtn.textContent='Copy';copyBtn.onclick=async()=>{await navigator.clipboard.writeText(entry.secret);copyBtn.textContent='Copied';setTimeout(()=>copyBtn.textContent='Copy',1200)};const delBtn=document.createElement('button');delBtn.textContent='Delete';delBtn.style.marginLeft='6px';delBtn.onclick=async()=>{if(!confirm('Delete this saved entry?'))return;vaultEntries.splice(index,1);await persistVault();renderVault()};actions.append(copyBtn,delBtn);top.append(title,actions);card.append(top);if(entry.username){const user=document.createElement('div');user.className='vault-meta';user.textContent=entry.username;card.append(user)}const secret=document.createElement('div');secret.className='vault-secret';secret.textContent='••••••••••••••••';secret.dataset.secret=entry.secret;secret.addEventListener('click',()=>{secret.textContent=secret.textContent.includes('•')?entry.secret:'••••••••••••••••'});const hint=document.createElement('div');hint.className='vault-meta';hint.textContent='Tap hidden password to reveal';card.append(secret,hint);list.append(card)})}
+ async function persistVault(){const old=JSON.parse(localStorage.getItem(VAULT_KEY)||'{}');const blob=await encryptVault(vaultEntries,vaultKey);localStorage.setItem(VAULT_KEY,JSON.stringify({salt:old.salt,blob}))}
+ async function createLocalVault(){const password=$('masterInput').value,confirmPassword=$('masterConfirm').value;if(password.length<12){vaultNotice('Use at least 12 characters for your master password.',true);return}if(password!==confirmPassword){vaultNotice('The two master passwords do not match.',true);return}try{const salt=crypto.getRandomValues(new Uint8Array(16));vaultKey=await deriveVaultKey(password,salt);const blob=await encryptVault([],vaultKey);localStorage.setItem(VAULT_KEY,JSON.stringify({salt:bytesToB64(salt),blob}));vaultEntries=[];$('masterInput').value='';$('masterConfirm').value='';showVaultState('open');renderVault();vaultNotice('Encrypted vault created. Remember your master password; it cannot be reset.')}catch(e){vaultNotice('Could not create vault in this browser.',true)}}
+ async function unlockLocalVault(){const password=$('unlockInput').value;try{const saved=JSON.parse(localStorage.getItem(VAULT_KEY)||'null');if(!saved?.salt||!saved?.blob)throw new Error('Missing vault');const key=await deriveVaultKey(password,b64ToBytes(saved.salt));const entries=await decryptVault(saved.blob,key);vaultKey=key;vaultEntries=entries;$('unlockInput').value='';showVaultState('open');renderVault();vaultNotice('Vault unlocked on this device.')}catch(e){vaultNotice('Incorrect master password or damaged vault. Your entries remain encrypted.',true)}}
+ async function saveVaultEntry(){if(!current){vaultNotice('Generate a password or passphrase first.',true);return}const label=$('entryLabel').value.trim();if(!label){vaultNotice('Add a label such as GitHub or Gmail before saving.',true);return}vaultEntries.unshift({id:crypto.randomUUID(),label,username:$('entryUser').value.trim(),secret:current,createdAt:new Date().toISOString()});try{await persistVault();$('entryLabel').value='';$('entryUser').value='';renderVault();vaultNotice('Saved securely in your encrypted local vault.')}catch(e){vaultEntries.shift();vaultNotice('Could not save this entry.',true)}}
+
  function updateLength(){ $('lengthValue').textContent=length;$('lengthLabel').textContent=mode==='password'?'PASSWORD LENGTH':'NUMBER OF WORDS';$('lengthHint').textContent=mode==='password'?'Choose between 8 and 48 characters':'Choose between 3 and 8 words';}
  function generate(){if(mode==='passphrase'){const count=Math.max(6,Math.min(8,length));return Array.from({length:count},()=>words[rand(words.length)]).join('-')}const chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*+-_?';let out='';for(let i=0;i<length;i++)out+=chars[rand(chars.length)];return out}
  async function spin(){if(busy)return;busy=true;$('spin').disabled=true;$('spin').textContent='✦  SPINNING…';$('wheel').classList.remove('spinning');void $('wheel').offsetWidth;$('wheel').classList.add('spinning');current=generate();$('result').classList.remove('empty');$('result').textContent='••••••••••••';$('strength').textContent='Shuffling securely…';setTimeout(()=>{$('result').textContent=current;$('strength').textContent=mode==='passphrase'?'Memorable word combination':'Generated with secure device randomness';$('wheel').classList.remove('spinning');$('spin').disabled=false;$('spin').textContent='✦  SPIN AGAIN';busy=false},1900)}
@@ -76,6 +112,8 @@
  $('minus').addEventListener('click',()=>{length=Math.max(mode==='password'?8:6,length-1);updateLength()});$('plus').addEventListener('click',()=>{length=Math.min(mode==='password'?48:8,length+1);updateLength()});
  $('spin').addEventListener('click',spin);$('copy').addEventListener('click',async()=>{if(!current)return;try{await navigator.clipboard.writeText(current);$('copy').textContent='Copied ✓';setTimeout(()=>$('copy').textContent='Copy',1300)}catch{$('copy').textContent='Copy unavailable'}});
  setTheme(localStorage.getItem('pg-theme')||'neon');updateLength();
+ const existingVault=localStorage.getItem(VAULT_KEY);showVaultState(existingVault?'locked':'setup');
+ $('createVault').addEventListener('click',createLocalVault);$('unlockVault').addEventListener('click',unlockLocalVault);$('saveEntry').addEventListener('click',saveVaultEntry);$('lockVault').addEventListener('click',()=>{vaultKey=null;vaultEntries=[];$('vaultList').innerHTML='';showVaultState('locked');vaultNotice('Vault locked. Your encrypted data remains on this device.')});
  const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand()}
 })();
 </script>
