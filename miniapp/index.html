@@ -27,6 +27,7 @@
     .primary{width:100%;border:0;border-radius:15px;padding:16px;background:linear-gradient(100deg,var(--accent),color-mix(in srgb,var(--accent2) 70%,var(--accent)));color:#090b16;font-weight:900;font-size:14px;letter-spacing:.3px;box-shadow:0 8px 25px var(--glow);cursor:pointer}.primary:disabled{opacity:.65}
     .small-row{display:flex;align-items:center;justify-content:space-between;margin:12px 0 4px}.number{font-weight:900;color:var(--accent2);font-size:18px}.stepper{display:flex;align-items:center;gap:10px}.stepper button,.copy{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:11px;min-width:40px;height:40px;font-size:20px;cursor:pointer}.copy{font-size:12px;font-weight:800;padding:0 18px;height:42px}.hint{font-size:11px;color:var(--muted);line-height:1.5;margin:7px 0 0}
     .theme{padding:9px 11px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--dot)}
+    .theme-drawer{margin-top:15px;border:1px solid var(--line);border-radius:15px;background:rgba(5,12,25,.28);overflow:hidden}.theme-drawer summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;cursor:pointer;user-select:none}.theme-drawer summary::-webkit-details-marker{display:none}.theme-drawer summary:after{content:"＋";color:var(--accent2);font-size:17px;font-weight:800}.theme-drawer[open] summary:after{content:"−"}.theme-summary-title{font-size:11px;letter-spacing:1.4px;font-weight:900;color:var(--muted)}.theme-current{font-size:11px;color:var(--accent2);font-weight:800;margin-left:auto}.theme-drawer-content{padding:0 12px 13px}.theme-drawer-content .themes{margin-top:0!important}
     .field{width:100%;background:#0c1120;border:1px solid var(--line);border-radius:12px;padding:13px;color:var(--text);font:inherit;font-size:13px;outline:none;margin-top:9px}.field:focus{border-color:var(--accent)}.vault-actions{display:flex;gap:8px;margin-top:9px}.vault-actions .primary{flex:1}.secondary{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:13px 15px;border-radius:12px;font-weight:800;font-size:12px}.vault-item{background:#0c1120;border:1px solid var(--line);border-radius:13px;padding:12px;margin-top:9px}.vault-secret{font-size:12px;color:#c8d1e8;overflow-wrap:anywhere;margin-top:8px}.vault-meta{font-size:10px;color:var(--muted);margin-top:5px}.vault-item button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:9px;padding:8px 10px;font-size:11px;font-weight:700}.notice{font-size:11px;color:var(--muted);line-height:1.55;margin-top:10px}.danger{color:#ff8a9f}.hidden{display:none!important}
     .footer{text-align:center;color:#68718b;font-size:9px;letter-spacing:1.3px;padding:14px 0}
     @media(prefers-reduced-motion:reduce){.wheel.spinning{animation-duration:.01ms}}
@@ -45,20 +46,29 @@
     <section class="panel">
       <div class="row"><span class="label" id="lengthLabel">PASSWORD LENGTH</span><span class="number" id="lengthValue">18</span></div>
       <div class="small-row"><span class="hint" id="lengthHint">Choose between 8 and 48 characters</span><div class="stepper"><button id="minus" aria-label="Decrease">−</button><button id="plus" aria-label="Increase">+</button></div></div>
-      <div class="row" style="margin-top:15px"><span class="label">WHEEL THEME</span></div>
-      <div class="themes" style="margin-top:11px">
-        <button class="theme active" data-theme="neon"><span class="dot" style="--dot:#9b7cff"></span>Neon Cyber</button>
-        <button class="theme" data-theme="emerald"><span class="dot" style="--dot:#31d49b"></span>Emerald</button>
-        <button class="theme" data-theme="crimson"><span class="dot" style="--dot:#ff5579"></span>Crimson</button>
-        <button class="theme" data-theme="arctic"><span class="dot" style="--dot:#65caff"></span>Arctic</button>
-        <button class="theme" data-theme="golden"><span class="dot" style="--dot:#e9bd59"></span>Golden</button>
-        <button class="theme" data-theme="solar"><span class="dot" style="--dot:#ff8a36"></span>Solar Flare</button>
-        <button class="theme" data-theme="toxic"><span class="dot" style="--dot:#b5ef35"></span>Toxic Lime</button>
-        <button class="theme" data-theme="ocean"><span class="dot" style="--dot:#2588ff"></span>Deep Ocean</button>
-        <button class="theme" data-theme="rose"><span class="dot" style="--dot:#ff8fc8"></span>Rose Quartz</button>
-        <button class="theme" data-theme="mono"><span class="dot" style="--dot:#d5d9e2"></span>Stealth Mono</button>
-      </div>
-      <p class="hint">Your theme choice is saved on this device.</p>
+      <details class="theme-drawer">
+        <summary><span class="theme-summary-title">WHEEL THEMES</span><span class="theme-current" id="currentThemeName">Neon Cyber</span></summary>
+        <div class="theme-drawer-content">
+          <div class="themes">
+            <button class="theme active" data-theme="neon"><span class="dot" style="--dot:#9b7cff"></span>Neon Cyber</button>
+            <button class="theme" data-theme="emerald"><span class="dot" style="--dot:#31d49b"></span>Emerald</button>
+            <button class="theme" data-theme="crimson"><span class="dot" style="--dot:#ff5579"></span>Crimson</button>
+            <button class="theme" data-theme="arctic"><span class="dot" style="--dot:#65caff"></span>Arctic</button>
+            <button class="theme" data-theme="golden"><span class="dot" style="--dot:#e9bd59"></span>Golden</button>
+            <button class="theme" data-theme="solar"><span class="dot" style="--dot:#ff8a36"></span>Solar Flare</button>
+            <button class="theme" data-theme="toxic"><span class="dot" style="--dot:#b5ef35"></span>Toxic Lime</button>
+            <button class="theme" data-theme="ocean"><span class="dot" style="--dot:#2588ff"></span>Deep Ocean</button>
+            <button class="theme" data-theme="rose"><span class="dot" style="--dot:#ff8fc8"></span>Rose Quartz</button>
+            <button class="theme" data-theme="mono"><span class="dot" style="--dot:#d5d9e2"></span>Stealth Mono</button>
+            <button class="theme" data-theme="aurora"><span class="dot" style="--dot:#46f0c3"></span>Aurora</button>
+            <button class="theme" data-theme="amethyst"><span class="dot" style="--dot:#b18cff"></span>Amethyst</button>
+            <button class="theme" data-theme="inferno"><span class="dot" style="--dot:#ff572e"></span>Inferno</button>
+            <button class="theme" data-theme="matrix"><span class="dot" style="--dot:#38ff65"></span>Matrix</button>
+            <button class="theme" data-theme="midnight"><span class="dot" style="--dot:#7185ff"></span>Midnight</button>
+          </div>
+          <p class="hint">Your selected theme is saved on this device.</p>
+        </div>
+      </details>
     </section>
     <section class="panel" id="vaultPanel">
       <div class="row"><span class="label">PRIVATE PASSWORD VAULT</span><span class="label" id="vaultStatus">LOCKED</span></div>
@@ -101,7 +111,7 @@
  const $=id=>document.getElementById(id);
  let mode='password',length=18,current='',busy=false;
  function rand(max){const range=0x100000000;const limit=Math.floor(range/max)*max;const a=new Uint32Array(1);let n;do{crypto.getRandomValues(a);n=a[0]}while(n>=limit);return n%max}
- function setTheme(name){const t=themes[name]||themes.neon;const root=document.documentElement;[['accent',t.accent],['accent2',t.accent2],['glow',t.glow],['wheel-a',t.wheelA],['wheel-b',t.wheelB],['wheel-gap',t.wheelGap],['hub-top',t.hubTop],['hub-mid',t.hubMid],['hub-bottom',t.hubBottom],['bg-top',t.bgTop],['bg-mid',t.bgMid],['bg-bottom',t.bgBottom],['hud',t.hud],['pointer',t.pointer]].forEach(([key,value])=>root.style.setProperty('--'+key,value));document.querySelectorAll('[data-theme]').forEach(b=>b.classList.toggle('active',b.dataset.theme===name));localStorage.setItem('pg-theme',name)}
+ function setTheme(name){const t=themes[name]||themes.neon;const root=document.documentElement;[['accent',t.accent],['accent2',t.accent2],['glow',t.glow],['wheel-a',t.wheelA],['wheel-b',t.wheelB],['wheel-gap',t.wheelGap],['hub-top',t.hubTop],['hub-mid',t.hubMid],['hub-bottom',t.hubBottom],['bg-top',t.bgTop],['bg-mid',t.bgMid],['bg-bottom',t.bgBottom],['hud',t.hud],['pointer',t.pointer]].forEach(([key,value])=>root.style.setProperty('--'+key,value));document.querySelectorAll('[data-theme]').forEach(b=>b.classList.toggle('active',b.dataset.theme===name));const selected=document.querySelector('[data-theme="'+name+'"]');$('currentThemeName').textContent=selected?selected.textContent.trim():'Neon Cyber';localStorage.setItem('pg-theme',name)}
  const VAULT_KEY='pg-encrypted-vault-v1';const KDF_ITERATIONS=600000;const AUTO_LOCK_MS=5*60*1000;let vaultKey=null,vaultEntries=[],autoLockTimer=null;
  const enc=new TextEncoder(),dec=new TextDecoder();
  function bytesToB64(bytes){let s='';bytes.forEach(b=>s+=String.fromCharCode(b));return btoa(s)}
