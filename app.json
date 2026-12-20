@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "Password Generator",
+    "slug": "password-generator",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "android": {
+      "package": "com.dylanent19.passwordgenerator",
+      "adaptiveIcon": {
+        "backgroundColor": "#090D18"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "com.dylanent19.passwordgenerator",
+      "supportsTablet": true
+    }
+  }
+}
