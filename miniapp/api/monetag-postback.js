@@ -1,6 +1,6 @@
 const crypto = require("node:crypto");
 
-const EXPECTED_ZONE_ID = "12536443";
+const EXPECTED_ZONE_ID = "12536445";
 
 function safeEqual(a, b) {
   const left = Buffer.from(String(a || ""));
