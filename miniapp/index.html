@@ -103,10 +103,10 @@
         <div class="vault-actions"><button class="primary" id="saveEntry">Save current result</button><button class="secondary" id="lockVault">Lock</button></div>
         <details class="wheel-guide" style="margin-top:12px"><summary>ENCRYPTED BACKUP & RESTORE</summary><div class="wheel-guide-content">
           <p class="hint">Create a password-protected backup that can be restored on another device. The backup file is encrypted before it leaves this app. Keep its separate backup password safe.</p>
-          <label class="vault-help" for="backupPassword">Backup password (12+ characters)</label><input class="field" id="backupPassword" type="password" autocomplete="new-password" minlength="12" placeholder="Create a separate backup password" />
+          <label class="vault-help" for="backupPassword">Backup password (12+ characters)</label><div class="secret-field-wrap"><input class="field" id="backupPassword" type="password" autocomplete="new-password" minlength="12" placeholder="Create a separate backup password" /><button class="reveal-toggle" type="button" data-reveal="backupPassword" aria-label="Show backup password" aria-pressed="false">🙈</button></div>
           <button class="secondary" id="exportVault" style="width:100%;margin-top:8px">Export encrypted backup</button>
           <label class="vault-help" for="backupFile" style="display:block;margin-top:14px">Choose an encrypted Password Generator backup</label><input class="field" id="backupFile" type="file" accept=".json,application/json" />
-          <label class="vault-help" for="restorePassword">Backup password</label><input class="field" id="restorePassword" type="password" autocomplete="current-password" placeholder="Enter the backup password" />
+          <label class="vault-help" for="restorePassword">Backup password</label><div class="secret-field-wrap"><input class="field" id="restorePassword" type="password" autocomplete="current-password" placeholder="Enter the backup password" /><button class="reveal-toggle" type="button" data-reveal="restorePassword" aria-label="Show backup password" aria-pressed="false">🙈</button></div>
           <button class="secondary" id="importVault" style="width:100%;margin-top:8px">Restore and merge backup</button>
           <p class="vault-help">Restore merges entries into this unlocked vault; it does not overwrite existing entries. Never share the backup file and its password together.</p>
         </div></details>
