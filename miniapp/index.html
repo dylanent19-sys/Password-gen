@@ -181,6 +181,24 @@ async function saveVaultEntry(){if(!vaultKey){vaultNotice('Unlock your vault bef
  document.querySelectorAll('[data-reveal]').forEach(button=>button.addEventListener('click',()=>{const input=$(button.dataset.reveal);const visible=input.type==='password';input.type=visible?'text':'password';button.textContent=visible?'👁️':'🙈';button.setAttribute('aria-pressed',String(visible));button.setAttribute('aria-label',visible?'Hide password':'Show password')}));$('require16Chars').addEventListener('change',()=>{if(vaultSecretMode==='password')updateMasterPasswordHelp()});$('createVault').addEventListener('click',createLocalVault);$('unlockVault').addEventListener('click',unlockLocalVault);$('saveEntry').addEventListener('click',saveVaultEntry);$('lockVault').addEventListener('click',()=>{playVaultLockSound();lockLocalVault()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&vaultKey)lockLocalVault('Vault locked because the app was hidden. Unlock it to continue.')});['pointerdown','keydown'].forEach(type=>document.addEventListener(type,()=>{if(vaultKey)scheduleAutoLock()},{passive:true}));window.addEventListener('pagehide',()=>{if(vaultKey)lockLocalVault('Vault locked when the app was closed.')});
 })();
+
+// Monetag automatic in-app interstitials (no user button required).
+if (typeof window.show_12536443 === 'function') {
+  try {
+    window.show_12536443({
+      type: 'inApp',
+      inAppSettings: {
+        frequency: 2,
+        capping: 0.1,
+        interval: 30,
+        timeout: 5,
+        everyPage: false
+      }
+    });
+  } catch (error) {
+    console.warn('Monetag ad initialization failed:', error);
+  }
+}
 </script>
 </body>
 </html>
