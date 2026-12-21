@@ -52,7 +52,7 @@
     @media(prefers-reduced-motion:reduce){.snowflake{animation:none;display:none}}
     @media(prefers-reduced-motion:reduce){.wheel.spinning{animation-duration:.01ms}}
   </style>
-  <script src='https://libtl.com/sdk.js' data-zone='12536445' data-sdk='show_12536445' data-auto='2/0.1/30/5/0' referrerpolicy='no-referrer'></script>
+  <script src='https://libtl.com/sdk.js' data-zone='12536443' data-sdk='show_12536443' referrerpolicy='no-referrer'></script>
 </head>
 <body>
   <div class="snowfall" id="passwordSnowfall" aria-hidden="true"></div>
@@ -220,12 +220,12 @@ async function saveVaultEntry(){if(!vaultKey){vaultNotice('Unlock your vault bef
 
  // Request the Monetag in-app interstitial once when the Mini App finishes loading.
  window.addEventListener('load',()=>{
-   if(typeof window.show_12536445!=='function'){
+   if(typeof window.show_12536443!=='function'){
      console.warn('Monetag interstitial is not available on this load.');
      return;
    }
    try{
-     window.show_12536445({
+     window.show_12536443({
        type:'inApp',
        inAppSettings:{frequency:2,capping:0.1,interval:30,timeout:5,everyPage:false}
      });
