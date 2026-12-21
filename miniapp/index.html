@@ -6,6 +6,18 @@
   <meta name="theme-color" content="#090b16" />
   <title>Password Generator</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script>
+    (function () {
+      var webApp = window.Telegram && window.Telegram.WebApp;
+      if (!webApp) return;
+      try {
+        webApp.ready();
+        webApp.expand();
+      } catch (error) {
+        console.warn("Telegram WebApp initialization warning:", error);
+      }
+    })();
+  </script>
   <style>
     :root{color-scheme:dark;--bg:#090b16;--panel:#121629;--panel2:#191f35;--text:#f5f6ff;--muted:#929bb5;--line:#29314c;--accent:#9b7cff;--accent2:#42e8ed;--glow:rgba(155,124,255,.32);--wheel-a:#ff4ac6;--wheel-b:#36dcff;--wheel-gap:#21152f;--hub-top:#31204c;--hub-mid:#10162b;--hub-bottom:#070d1c;--bg-top:#100923;--bg-mid:#180b28;--bg-bottom:#071a2c;--hud:#9beeff;--pointer:#ff4ac6;--segment-on:#65ff8f}
     *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 4%,color-mix(in srgb,var(--accent) 28%,transparent),transparent 38%),radial-gradient(ellipse at 50% 100%,color-mix(in srgb,var(--accent2) 20%,transparent),transparent 42%),linear-gradient(180deg,var(--bg-top) 0%,var(--bg-mid) 48%,var(--bg-bottom) 100%);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;min-height:100vh}
