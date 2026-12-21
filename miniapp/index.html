@@ -217,6 +217,22 @@ async function saveVaultEntry(){if(!vaultKey){vaultNotice('Unlock your vault bef
  document.querySelectorAll('[data-vault-mode]').forEach(b=>b.addEventListener('click',()=>setVaultSecretMode(b.dataset.vaultMode)));
  document.querySelectorAll('[data-reveal]').forEach(button=>button.addEventListener('click',()=>{const input=$(button.dataset.reveal);const visible=input.type==='password';input.type=visible?'text':'password';button.textContent=visible?'👁️':'🙈';button.setAttribute('aria-pressed',String(visible));button.setAttribute('aria-label',visible?'Hide password':'Show password')}));$('require16Chars').addEventListener('change',()=>{if(vaultSecretMode==='password')updateMasterPasswordHelp()});$('createVault').addEventListener('click',createLocalVault);$('unlockVault').addEventListener('click',unlockLocalVault);$('saveEntry').addEventListener('click',saveVaultEntry);$('exportVault').addEventListener('click',exportEncryptedBackup);$('importVault').addEventListener('click',importEncryptedBackup);$('lockVault').addEventListener('click',()=>{playVaultLockSound();lockLocalVault()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){clearSensitiveClipboard();if(vaultKey)lockLocalVault('Vault locked because the app was hidden. Unlock it to continue.')}});['pointerdown','keydown'].forEach(type=>document.addEventListener(type,()=>{if(vaultKey)scheduleAutoLock()},{passive:true}));window.addEventListener('pagehide',()=>{clearSensitiveClipboard();if(vaultKey)lockLocalVault('Vault locked when the app was closed.')});
+
+ // Request the Monetag in-app interstitial once when the Mini App finishes loading.
+ window.addEventListener('load',()=>{
+   if(typeof window.show_12536443!=='function'){
+     console.warn('Monetag interstitial is not available on this load.');
+     return;
+   }
+   try{
+     window.show_12536443({
+       type:'inApp',
+       inAppSettings:{frequency:2,capping:0.1,interval:30,timeout:5,everyPage:false}
+     });
+   }catch(error){
+     console.warn('Monetag interstitial request failed:',error);
+   }
+ },{once:true});
 })();
 
 </script>
