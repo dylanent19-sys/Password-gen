@@ -86,8 +86,7 @@
       <div class="row"><span class="label">PRIVATE PASSWORD VAULT</span><span class="label vault-state" id="vaultStatus"><span class="vault-lock-icon" aria-hidden="true">🔒</span><span id="vaultStatusText">LOCKED</span></span></div>
       <p class="hint">Save passwords with labels like GitHub, Gmail or Binance. Your vault is encrypted on this device.</p>
       <div id="vaultSetup">
-        <div class="label" style="margin-top:13px">CHOOSE YOUR MASTER KEY TYPE</div>
-        <div class="vault-choice"><button class="pill active" type="button" data-vault-mode="password">Password</button><button class="pill" type="button" data-vault-mode="passphrase">Passphrase</button></div>
+        <div class="mode" style="margin-top:11px"><button class="pill active" type="button" data-vault-mode="password">Password</button><button class="pill" type="button" data-vault-mode="passphrase">Passphrase</button></div>
         <p class="vault-help" id="vaultModeHelp">Use a unique master password with at least 8 characters. You can optionally require 16 or more.</p><label class="vault-strength-option" id="vaultStrengthOption"><input id="require16Chars" type="checkbox" /> Require at least 16 characters (optional stronger setting)</label>
         <div class="secret-field-wrap"><input class="field" id="masterInput" type="password" autocomplete="new-password" placeholder="Create a strong master password" /><button class="reveal-toggle" type="button" data-reveal="masterInput" aria-label="Show master password" aria-pressed="false">🙈</button></div>
         <div class="secret-field-wrap"><input class="field" id="masterConfirm" type="password" autocomplete="new-password" placeholder="Confirm master password" /><button class="reveal-toggle" type="button" data-reveal="masterConfirm" aria-label="Show password confirmation" aria-pressed="false">🙈</button></div>
